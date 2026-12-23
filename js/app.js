@@ -66,14 +66,31 @@
     var d = day(), cap = S.settings.dailyCap, room = Math.max(0, cap - d.stars), give = Math.min(n, room);
     if (give < n && !capWarned) { capWarned = true; toast('오늘 모을 수 있는 별(' + cap + '개)을 다 모았어! 계속 연습하는 건 언제나 좋아.'); }
     if (give <= 0) return 0;
+    var prev = S.stars;
     d.stars += give; S.stars += give; S.lifetimeStars += give;
     var cost = Math.max(10, S.settings.ticketCost), got = 0;
     while (S.stars >= cost) { S.stars -= cost; S.tickets.push({ id: Date.now() + '' + got, earned: today(), status: 'ready', msg: '' }); got++; }
     save(); updateTop();
+    if (!got) { var stp = cost / 10; if (Math.floor(S.stars / stp) > Math.floor(prev / stp)) setTimeout(function () { cheer(milestoneMsg()); }, 900); }
     if (got) setTimeout(function () {
       modal('<div class="center">' + V.monster('guide', 110) + '<h2>요청권 획득!</h2><p style="font-size:18px">별 ' + cost + '개를 모아서 <b>로블록스 구매 요청권</b>을 받았어!<br>아빠에게 요청을 보내 봐.</p><div class="row-btns" style="justify-content:center"><button class="btn primary" data-close data-act="go-reward" data-focus>요청권 보러 가기</button><button class="btn" data-close>나중에</button></div></div>');
     }, 400);
     return give;
+  }
+  // 별 모으기 응원 메시지: 절반 전에는 모은 별, 절반 넘으면 남은 별
+  function milestoneMsg() {
+    var cost = S.settings.ticketCost, left = cost - S.stars, pct = S.stars / cost;
+    if (pct < 0.5) return C.pick(['와! 별 <b>' + S.stars + '개</b>를 모았어!', '별 <b>' + S.stars + '개</b> 달성! 요청권을 향해 출발!', '벌써 별 <b>' + S.stars + '개</b>! 차근차근 잘하고 있어!']);
+    if (pct < 0.9) return C.pick(['절반 넘었어! 요청권까지 별 <b>' + left + '개</b> 남았어!', '요청권까지 별 <b>' + left + '개</b> 남았어! 힘내!']);
+    return '거의 다 왔어! 요청권까지 별 <b>' + left + '개</b>만 더!';
+  }
+  var cheerTimer;
+  function cheer(html) {
+    var c = document.querySelector('.cheer');
+    if (!c) { c = document.createElement('div'); c.className = 'cheer'; c.setAttribute('role', 'status'); document.body.appendChild(c); }
+    c.innerHTML = V.monster('guide', 56) + '<div>' + html + '<div class="track" style="margin-top:8px"><div style="width:' + Math.min(100, S.stars / S.settings.ticketCost * 100) + '%"></div></div></div>';
+    c.classList.remove('hidden', 'cin'); void c.offsetWidth; c.classList.add('cin');
+    clearTimeout(cheerTimer); cheerTimer = setTimeout(function () { c.classList.add('hidden'); }, 4000);
   }
   function readyTickets() { return S.tickets.filter(function (t) { return t.status === 'ready'; }).length; }
 
@@ -690,7 +707,7 @@
     S.streak = S.lastVisit === addDays(t, -1) ? S.streak + 1 : 1;
     S.lastVisit = t; save();
     day(); addStars(5);
-    setTimeout(function () { toast('출석 ' + S.streak + '일째! 별 +5'); }, 600);
+    setTimeout(function () { cheer('출석 ' + S.streak + '일째! 별 +5<br>' + milestoneMsg()); }, 600);
   }
   goalToasted = day().seconds >= S.settings.dailyMinutes * 60;
   renderHome();

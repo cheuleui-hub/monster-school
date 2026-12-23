@@ -199,3 +199,9 @@ svg.click path,svg.click rect.cell{cursor:pointer}
   .qprompt{font-size:19px}
 }
 .battle .btn{color:var(--ink)}
+.cheer{position:fixed;left:50%;top:96px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:20px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25);border:3px solid var(--yellow);z-index:70;font-size:18px;min-width:320px;max-width:92vw}
+.cheer .track{background:#E9EEF0;height:10px}
+.cheer .track>div{background:var(--yellow)}
+.cheer.cin{animation:cheerIn .5s}
+@keyframes cheerIn{from{transform:translate(-50%,-24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cheer.cin{animation:none}}
