@@ -398,11 +398,20 @@ var C = (function () {
     { id: 'frac', name: '분수 바다', requires: 'mul', monster: 'wave', x: 30, y: 30, steps: frac },
     { id: 'div', name: '나눗셈 숲', requires: 'gugu', monster: 'leaf', x: 76, y: 20, steps: div }
   ];
+  REGIONS.forEach(function (r) { r.subject = 'math'; });
+  // 학교 건물 (과목). regions가 빈 과목은 아직 공사 중
+  var SUBJECTS = [
+    { id: 'math', name: '수학 동', color: '#FF8A3D', soft: '#FFF4EA', monster: 'flame', regions: REGIONS },
+    { id: 'kor', name: '국어 동', color: '#2FA37A', soft: '#EAF7F1', monster: 'leaf', regions: [] },
+    { id: 'eng', name: '영어 동', color: '#3A8FD9', soft: '#E8F2FC', monster: 'wave', regions: [] },
+    { id: 'type', name: '타자 연습실', color: '#8E73FF', soft: '#F1EEFF', monster: 'guide', regions: [] }
+  ];
   var STAGE_NAMES = ['만져보기', '그림으로 보기', '식으로 풀기', '왜 그럴까?'];
   var STAGE_NEED = [2, 3, 6, 2];
   var ALL = [];
-  REGIONS.forEach(function (r) { r.steps.forEach(function (s) { s.region = r.id; ALL.push(s); }); });
+  SUBJECTS.forEach(function (sb) { sb.regions.forEach(function (r) { r.subject = sb.id; r.steps.forEach(function (s) { s.region = r.id; s.subject = sb.id; ALL.push(s); }); }); });
   function step(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
-  function region(id) { for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return REGIONS[i]; return null; }
-  return { REGIONS: REGIONS, ALL: ALL, STAGE_NAMES: STAGE_NAMES, STAGE_NEED: STAGE_NEED, step: step, region: region, rnd: rnd, pick: pick, shuffle: shuffle, STRAT: STRAT };
+  function region(id) { var all = []; SUBJECTS.forEach(function (sb) { all = all.concat(sb.regions); }); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+  function subject(id) { for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i]; return null; }
+  return { SUBJECTS: SUBJECTS, subject: subject, REGIONS: REGIONS, ALL: ALL, STAGE_NAMES: STAGE_NAMES, STAGE_NEED: STAGE_NEED, step: step, region: region, rnd: rnd, pick: pick, shuffle: shuffle, STRAT: STRAT };
 })();
