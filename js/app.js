@@ -159,13 +159,13 @@
     h += '</section><aside class="aside"><h2>오늘의 모험</h2>';
     if (nexts.length) {
       var s = nexts[0], p = sp(s.id);
-      h += '<button class="task" data-act="learn" data-id="' + s.id + '"><div class="k" style="color:var(--orange-dark)">1. 오늘의 계단 · ' + C.region(s.region).name + '</div><div class="ti">' + s.title + '</div><div class="d">' + (p.stage > 0 ? '지금 ' + C.STAGE_NAMES[p.stage] + ' 단계' : '만져보기 → 그림 → 식 → 왜 그럴까?') + '</div></button>';
+      h += '<button class="task" data-act="learn" data-id="' + s.id + '"><div class="k" style="color:var(--orange-dark)">1. 오늘의 계단 · ' + C.region(s.region).name + '</div><div class="ti">' + s.title + '</div><div class="d">' + (p.stage > 0 ? '지금 ' + C.stageNames(s)[p.stage] + ' 단계' : C.stageNames(s).join(' → ')) + '</div></button>';
       if (nexts[1] && nexts[1].region !== s.region) h += '<button class="task" data-act="learn" data-id="' + nexts[1].id + '"><div class="k" style="color:var(--orange-dark)">다른 길 · ' + C.region(nexts[1].region).name + '</div><div class="ti">' + nexts[1].title + '</div></button>';
     } else h += '<div class="task"><div class="ti">모든 계단을 깼어! 대단해!</div><div class="d">복습 몬스터와 스피드 챌린지로 실력을 지켜 봐.</div></div>';
     var due = dueReview().length, dn2 = doneSteps().length;
     h += '<button class="task" data-act="battle"><div class="k" style="color:var(--purple-dark)">2. 복습 몬스터</div><div class="ti">' +
       (dn2 === 0 ? '계단을 하나 깨면 나타나요' : due ? '지난 단원 몬스터 ' + due + '마리 출몰!' : '오늘 복습은 끝! 더 싸워도 돼') + '</div><div class="d">잊어버릴 때쯤 다시 나타나요</div></button>';
-    var tables = speedTables();
+    var tables = sid === 'math' ? speedTables() : [];
     if (tables.length) h += '<button class="task opt" data-act="speed"><div class="k" style="color:var(--ink2)">3. 스피드 챌린지 (하고 싶으면)</div><div class="ti">60초 동안 몇 개 맞힐까?</div><div class="d">원리를 배운 단만 나와요</div></button>';
     var mins = Math.floor(day().seconds / 60);
     h += '<button class="big-btn" data-act="' + (nexts.length ? 'learn' : 'battle') + '" data-id="' + (nexts.length ? nexts[0].id : '') + '">모험 시작!</button>';
@@ -179,7 +179,7 @@
     r.steps.forEach(function (s, i) {
       var p = sp(s.id), open = stepOpen(s);
       var cls = p.done ? 'done' : open ? 'cur' : '';
-      h += '<button class="stepitem ' + cls + '" data-close data-act="learn" data-id="' + s.id + '"' + (open ? '' : ' disabled') + '><div class="no">' + (p.done ? '✓' : i + 1) + '</div><div><div class="ti">' + s.title + '</div><div class="d">' + (p.done ? '완료 · 다시 연습할 수 있어요' : open ? (p.stage ? C.STAGE_NAMES[p.stage] + ' 단계 진행 중' : s.goal) : '앞 계단을 깨면 열려요') + '</div></div></button>';
+      h += '<button class="stepitem ' + cls + '" data-close data-act="learn" data-id="' + s.id + '"' + (open ? '' : ' disabled') + '><div class="no">' + (p.done ? '✓' : i + 1) + '</div><div><div class="ti">' + s.title + '</div><div class="d">' + (p.done ? '완료 · 다시 연습할 수 있어요' : open ? (p.stage ? C.stageNames(s)[p.stage] + ' 단계 진행 중' : s.goal) : '앞 계단을 깨면 열려요') + '</div></div></button>';
     });
     h += '</div><div class="row-btns"><button class="btn" data-close>닫기</button></div>';
     modal(h);
@@ -219,7 +219,7 @@
       h += '<button class="resume" data-act="resume">' + V.monster('guide', 54) + '<div style="flex:1"><div class="k">이어하기</div><div class="ti">지난번: 타자 연습실</div><div class="d">손가락 훈련을 계속해요</div></div><span class="go">계속하기</span></button>';
     } else if (last && stepOpen(last)) {
       var lp = sp(last.id), lr = C.region(last.region);
-      h += '<button class="resume" data-act="resume">' + V.monster(lr.monster, 54) + '<div style="flex:1"><div class="k">이어하기</div><div class="ti">지난번: ' + lr.name + ' · ' + last.title + '</div><div class="d">' + (lp.done ? '다시 연습' : C.STAGE_NAMES[lp.stage] + ' 단계부터') + '</div></div><span class="go">계속하기</span></button>';
+      h += '<button class="resume" data-act="resume">' + V.monster(lr.monster, 54) + '<div style="flex:1"><div class="k">이어하기</div><div class="ti">지난번: ' + lr.name + ' · ' + last.title + '</div><div class="d">' + (lp.done ? '다시 연습' : C.stageNames(last)[lp.stage] + ' 단계부터') + '</div></div><span class="go">계속하기</span></button>';
     }
     h += '<h2 style="font-size:28px;margin:6px 0 14px">몬스터 학교</h2><div class="buildings">';
     C.SUBJECTS.forEach(function (sb) {
@@ -308,6 +308,29 @@
     return q.lines.map(function (line) {
       return line.map(function (p) { if (typeof p === 'string') return p; if (p.fr) return V.frac(p.fr[0], p.fr[1]); return '<b>' + p.a + '</b>'; }).join('');
     }).join('<br>');
+  }
+  // 소리로 들려주기 (브라우저 음성 기능, 인터넷 연결 없이도 동작)
+  function say(text, lang) {
+    try {
+      if (!window.speechSynthesis) return false;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = lang === 'en' ? 'en-US' : 'ko-KR'; u.rate = lang === 'en' ? 0.8 : 0.9;
+      var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.replace('_', '-').indexOf(u.lang.slice(0, 2)) === 0; });
+      if (vs.length) u.voice = vs.filter(function (v) { return v.lang.replace('_', '-') === u.lang; })[0] || vs[0];
+      speechSynthesis.speak(u); return true;
+    } catch (e) { return false; }
+  }
+  function listenHTML(q) {
+    if (!q.speak) return '';
+    return '<div class="listen"><button class="btn listenb" id="listen">' + V.ICON.sound + ' 듣기</button>' + (q.slow ? '<button class="btn" id="listen2">천천히</button>' : '') + (q.hint ? '<button class="btn" id="hintb">소리가 안 나요</button><span class="hint" id="hintt" hidden>' + q.hint + '</span>' : '') + '</div>';
+  }
+  function bindListen(box, q) {
+    if (!q.speak) return;
+    var lang = q.lang || 'ko';
+    box.querySelector('#listen').onclick = function () { if (!say(q.speak, lang)) { var h = box.querySelector('#hintt'); if (h) h.hidden = false; } };
+    var l2 = box.querySelector('#listen2'); if (l2) l2.onclick = function () { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(q.speak); u.lang = lang === 'en' ? 'en-US' : 'ko-KR'; u.rate = 0.55; speechSynthesis.speak(u); } catch (e) {} };
+    var hb = box.querySelector('#hintb'); if (hb) hb.onclick = function () { box.querySelector('#hintt').hidden = false; };
+    if (q.autoSpeak !== false) setTimeout(function () { say(q.speak, lang); }, 300);
   }
   // q를 box 안에 그리고, 답하면 done(correct, fast) 호출
   function renderQ(box, q, done) {
@@ -446,10 +469,78 @@
       box.querySelector('#check').onclick = function () { var t = q.target; q._ans = '백 모형 ' + Math.floor(t / 100) + '개, 십 모형 ' + Math.floor(t / 10) % 10 + '개, 일 모형 ' + t % 10 + '개 = <b>' + t + '</b>'; finish(val[0] * 100 + val[1] * 10 + val[2] === t); };
       return;
     }
-    if (q.kind === 'mcq') {
-      h += '<div class="qprompt">' + q.prompt + '</div>' + (q.visual ? '<div class="qvisual">' + q.visual + '</div>' : '') + '<div class="opts">' +
-        q.options.map(function (o, i) { return '<button class="opt" data-o="' + i + '">' + o + '</button>'; }).join('') + '</div>';
+    if (q.kind === 'text') {
+      h += '<div class="qprompt">' + q.prompt + '</div>' + listenHTML(q) + (q.visual ? '<div class="qvisual">' + q.visual + '</div>' : '') +
+        '<div class="qanswer" style="flex-direction:column"><div class="eqline">' + (q.before ? '<span>' + q.before + '</span>' : '') + '<input class="txt" id="tans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="답" lang="' + (q.lang || 'ko') + '">' + (q.after2 ? '<span>' + q.after2 + '</span>' : '') + '</div>' +
+        (q.lang === 'en' ? '' : '<div class="muted" style="font-size:14px">한글로 써요. 글자가 영어로 나오면 키보드의 한/영 키를 눌러요.</div>') + '</div><div class="qactions"><button class="btn primary" id="check">확인</button></div>';
+      box.innerHTML = h; bindListen(box, q);
+      var ti = box.querySelector('#tans'); ti.focus();
+      var norm = function (x) { return x.replace(/\s+/g, ' ').trim().replace(/[.!?]$/, '').toLowerCase(); };
+      box.querySelector('#check').onclick = function () {
+        if (answered) return;
+        var v = ti.value; if (!v.trim()) { ti.focus(); return; }
+        var acc = [q.answer].concat(q.accept || []), ok = acc.some(function (a) { return norm(a) === norm(v); });
+        ti.classList.add(ok ? 'ok' : 'bad'); ti.disabled = true;
+        q._ans = '정답: <b>' + V.esc(q.answer) + '</b>'; finish(ok, 1200);
+      };
+      ti.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); box.querySelector('#check').click(); } });
+      return;
+    }
+    if (q.kind === 'spacing') {
+      // 띄어 쓸 곳을 눌러서 띄어쓰기 만들기
+      var chars = q.text.replace(/ /g, '').split(''), gaps = [];
+      h += '<div class="qprompt">' + q.prompt + '</div><div class="spacing" id="spc">' + chars.map(function (c, i) {
+        return '<span class="sy">' + V.esc(c) + '</span>' + (i < chars.length - 1 ? '<button class="gapb" data-g="' + i + '" aria-label="' + (i + 1) + '번째 글자 뒤 띄우기"></button>' : '');
+      }).join('') + '</div><div class="muted center">글자 사이를 누르면 띄어져요. 다시 누르면 붙어요.</div><div class="qactions"><button class="btn primary" id="check">확인</button></div>';
       box.innerHTML = h;
+      box.querySelectorAll('.gapb').forEach(function (g) { g.onclick = function () { if (!answered) g.classList.toggle('on'); }; });
+      box.querySelector('#check').onclick = function () {
+        if (answered) return;
+        var out = '';
+        chars.forEach(function (c, i) { out += c; var g = box.querySelector('.gapb[data-g="' + i + '"]'); if (g && g.classList.contains('on')) out += ' '; });
+        var ok = out === q.text;
+        box.querySelectorAll('.gapb').forEach(function (g) { g.disabled = true; });
+        box.querySelector('#spc').classList.add(ok ? 'ok' : 'bad');
+        q._ans = '바르게 띄어 쓰면: <b>' + V.esc(q.text) + '</b>'; finish(ok, 1500);
+      };
+      return;
+    }
+    if (q.kind === 'order') {
+      // 낱말 카드를 차례대로 눌러 문장 만들기
+      var pool = C.shuffle(q.words.map(function (w, i) { return i; }));
+      if (pool.join() === q.words.map(function (w, i) { return i; }).join() && q.words.length > 1) pool.reverse();
+      var picked = [];
+      h += '<div class="qprompt">' + q.prompt + '</div>' + listenHTML(q) + (q.visual ? '<div class="qvisual">' + q.visual + '</div>' : '') + '<div class="tiles ans" id="tans"></div><div class="tiles" id="tpool"></div><div class="qactions"><button class="btn" id="treset">다시 놓기</button><button class="btn primary" id="check">확인</button></div>';
+      box.innerHTML = h; bindListen(box, q);
+      var draw = function () {
+        box.querySelector('#tans').innerHTML = picked.length ? picked.map(function (i, k) { return '<button class="tile" data-k="' + k + '">' + V.esc(q.words[i]) + '</button>'; }).join('') : '<span class="muted">아래 카드를 차례대로 눌러 봐</span>';
+        box.querySelector('#tpool').innerHTML = pool.map(function (i) { return picked.indexOf(i) >= 0 ? '<span class="tile ghost">' + V.esc(q.words[i]) + '</span>' : '<button class="tile" data-i="' + i + '">' + V.esc(q.words[i]) + '</button>'; }).join('');
+      };
+      draw();
+      box.addEventListener('click', function (e) {
+        if (answered) return;
+        var t = e.target.closest('.tile'); if (!t) return;
+        if (t.hasAttribute('data-i')) picked.push(+t.getAttribute('data-i'));
+        else if (t.hasAttribute('data-k')) picked.splice(+t.getAttribute('data-k'), 1);
+        else return;
+        draw();
+      });
+      box.querySelector('#treset').onclick = function () { if (!answered) { picked = []; draw(); } };
+      box.querySelector('#check').onclick = function () {
+        if (answered) return;
+        if (picked.length < q.words.length) { toast('카드를 모두 놓아 봐!'); return; }
+        var made = picked.map(function (i) { return q.words[i]; }).join(q.join === undefined ? ' ' : q.join);
+        var target = q.words.join(q.join === undefined ? ' ' : q.join);
+        var ok = made === target || (q.alt || []).indexOf(made) >= 0;
+        box.querySelector('#tans').classList.add(ok ? 'ok' : 'bad');
+        q._ans = '정답: <b>' + V.esc(target) + '</b>'; finish(ok, 1500);
+      };
+      return;
+    }
+    if (q.kind === 'mcq') {
+      h += '<div class="qprompt">' + q.prompt + '</div>' + listenHTML(q) + (q.visual ? '<div class="qvisual">' + q.visual + '</div>' : '') + '<div class="opts">' +
+        q.options.map(function (o, i) { return '<button class="opt" data-o="' + i + '">' + o + '</button>'; }).join('') + '</div>';
+      box.innerHTML = h; bindListen(box, q);
       box.querySelectorAll('.opt').forEach(function (b) {
         b.onclick = function () {
           if (answered) return;
@@ -511,7 +602,7 @@
     var h = topHTML() + '<main class="screen"><div class="learnhead"><div><div class="crumb">' + r.name + ' · 계단 ' + (r.steps.indexOf(s) + 1) + (cur.practice ? ' · 다시 연습' : '') + (test ? ' · 도전 시험' : '') + '</div><h1>' + s.title + '</h1><div class="goal">' + s.goal + '</div></div>' +
       '<div class="row-btns" style="margin:0">' + (!cur.practice && !test && st.stage === 0 && st.prog === 0 ? '<button class="btn" data-act="test">이미 알아요! 도전 시험</button>' : '') + '<button class="btn" data-act="map" data-id="' + s.subject + '">지도로 돌아가기</button><button class="btn dark" data-act="saveexit">저장하고 나가기</button></div></div>';
     if (!test) {
-      h += '<div class="stages">' + C.STAGE_NAMES.map(function (n, i) { var c = i < st.stage ? 'done' : i === st.stage ? 'cur' : ''; return '<div class="stage ' + c + '"><div class="n">' + (i < st.stage ? '✓' : i + 1) + '</div><div class="l">' + n + '</div></div>'; }).join('') + '</div>';
+      h += '<div class="stages">' + C.stageNames(s).map(function (n, i) { var c = i < st.stage ? 'done' : i === st.stage ? 'cur' : ''; return '<div class="stage ' + c + '"><div class="n">' + (i < st.stage ? '✓' : i + 1) + '</div><div class="l">' + n + '</div></div>'; }).join('') + '</div>';
     } else h += '<div style="height:18px"></div>';
     h += '<section class="qcard" id="qbox" aria-live="polite"></section><div id="fb" style="margin-top:14px"></div>';
     var need = C.STAGE_NEED[st.stage];
@@ -562,7 +653,7 @@
     btn.onclick = function () {
       if (after === 'stage' || after === 'pstage') {
         var stn = after === 'stage' ? p.stage : cur.pstage;
-        modal('<div class="center">' + V.monster('guide', 100) + '<h2>단계 통과!</h2><p style="font-size:18px">' + (after === 'stage' ? '별 +3 · ' : '') + '다음은 <b>' + C.STAGE_NAMES[stn] + '</b> 단계야.</p><div class="row-btns" style="justify-content:center"><button class="btn primary" data-close data-focus>계속하기</button></div></div>', function (m, close) { m.querySelector('[data-focus]').onclick = function () { close(); renderLearn(); }; });
+        modal('<div class="center">' + V.monster('guide', 100) + '<h2>단계 통과!</h2><p style="font-size:18px">' + (after === 'stage' ? '별 +3 · ' : '') + '다음은 <b>' + C.stageNames(s)[stn] + '</b> 단계야.</p><div class="row-btns" style="justify-content:center"><button class="btn primary" data-close data-focus>계속하기</button></div></div>', function (m, close) { m.querySelector('[data-focus]').onclick = function () { close(); renderLearn(); }; });
       } else if (after === 'stepdone' || after === 'testpass') {
         if (after === 'testpass') { p.done = true; p.stage = 4; p.prog = 0; addStars(10); scheduleReview(cur.id); day().cleared.push(cur.id); save(); }
         var nx = nextSteps()[0];
@@ -830,7 +921,7 @@
   /* ---------- 타자 연습실 연결 ---------- */
   T.init({
     S: function () { return S; }, save: save, topHTML: topHTML, modal: modal, toast: toast, beep: beep, today: today, addStars: addStars,
-    record: record, cleared: function (label) { day().cleared.push(label); },
+    say: say, record: record, cleared: function (label) { day().cleared.push(label); },
     setScreen: function (name, c) { screen = name; cur = c; },
     addActs: function (o) { for (var k in o) ACT[k] = o[k]; }
   });

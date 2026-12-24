@@ -413,5 +413,11 @@ var C = (function () {
   function step(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
   function region(id) { var all = []; SUBJECTS.forEach(function (sb) { all = all.concat(sb.regions); }); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
   function subject(id) { for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i]; return null; }
-  return { SUBJECTS: SUBJECTS, subject: subject, REGIONS: REGIONS, ALL: ALL, STAGE_NAMES: STAGE_NAMES, STAGE_NEED: STAGE_NEED, step: step, region: region, rnd: rnd, pick: pick, shuffle: shuffle, STRAT: STRAT };
+  // 다른 과목 파일(korean.js, english.js)이 지역을 더할 때 사용
+  function addRegions(sid, regions, stageNames) {
+    var sb = subject(sid); if (stageNames) sb.stageNames = stageNames;
+    regions.forEach(function (r) { r.subject = sid; sb.regions.push(r); r.steps.forEach(function (st) { st.region = r.id; st.subject = sid; ALL.push(st); }); });
+  }
+  function stageNames(st) { var sb = st && subject(st.subject); return (sb && sb.stageNames) || STAGE_NAMES; }
+  return { SUBJECTS: SUBJECTS, subject: subject, addRegions: addRegions, stageNames: stageNames, mcq: mcq, inp: inp, rndNot: rndNot, REGIONS: REGIONS, ALL: ALL, STAGE_NAMES: STAGE_NAMES, STAGE_NEED: STAGE_NEED, step: step, region: region, rnd: rnd, pick: pick, shuffle: shuffle, STRAT: STRAT };
 })();

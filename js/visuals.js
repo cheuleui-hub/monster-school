@@ -132,6 +132,7 @@ var V = (function () {
     lock: '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     star: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 l3 6.5 7 .8 -5.2 4.8 1.4 7 L12 17.6 5.8 21.1 7.2 14.1 2 9.3 9 8.5Z" fill="#FFC93D"/></svg>',
     fire: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 C8 7 6 10 6 14 a6 6 0 0 0 12 0 C18 10 16 7 12 2Z" fill="#FF8A3D"/></svg>',
+    sound: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     cal: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     ticket: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 h18 v3 a2 2 0 0 0 0 4 v3 H3 v-3 a2 2 0 0 0 0-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
   };
