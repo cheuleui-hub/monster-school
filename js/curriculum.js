@@ -404,7 +404,7 @@ var C = (function () {
     { id: 'math', name: '수학 동', color: '#FF8A3D', soft: '#FFF4EA', monster: 'flame', regions: REGIONS },
     { id: 'kor', name: '국어 동', color: '#2FA37A', soft: '#EAF7F1', monster: 'leaf', regions: [] },
     { id: 'eng', name: '영어 동', color: '#3A8FD9', soft: '#E8F2FC', monster: 'wave', regions: [] },
-    { id: 'type', name: '타자 연습실', color: '#8E73FF', soft: '#F1EEFF', monster: 'guide', regions: [] }
+    { id: 'type', name: '타자 연습실', color: '#8E73FF', soft: '#F1EEFF', monster: 'guide', regions: [], custom: true }
   ];
   var STAGE_NAMES = ['만져보기', '그림으로 보기', '식으로 풀기', '왜 그럴까?'];
   var STAGE_NEED = [2, 3, 6, 2];

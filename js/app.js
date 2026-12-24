@@ -196,14 +196,15 @@
     C.SUBJECTS.forEach(function (sb) { if (subSec(r, sb.id) >= 30) h += '<i class="stamp" style="background:' + sb.color + ';width:' + size + 'px;height:' + size + 'px" title="' + sb.name + '"></i>'; });
     return h;
   }
+  function isOpen(sb) { return !!(sb.custom || sb.regions.length); }
   function timetable() {
     var t = today(), d = day(), idx = daysBetween('2026-01-01', t);
     var langs = ['kor', 'eng'], lang = langs[idx % 2];
-    if (!C.subject(lang).regions.length && C.subject(langs[(idx + 1) % 2]).regions.length) lang = langs[(idx + 1) % 2];
+    if (!isOpen(C.subject(lang)) && isOpen(C.subject(langs[(idx + 1) % 2]))) lang = langs[(idx + 1) % 2];
     var items = [{ sid: 'math', min: 10 }, { sid: lang, min: 10 }, { sid: 'type', min: 5 }];
     return items.map(function (it) {
       var sb = C.subject(it.sid);
-      return { sid: it.sid, sb: sb, min: it.min, ready: sb.regions.length > 0, done: subSec(d, it.sid) >= it.min * 60, mins: Math.floor(subSec(d, it.sid) / 60) };
+      return { sid: it.sid, sb: sb, min: it.min, ready: isOpen(sb), done: subSec(d, it.sid) >= it.min * 60, mins: Math.floor(subSec(d, it.sid) / 60) };
     });
   }
   function buildingSVG(sb) {
@@ -213,8 +214,10 @@
     screen = 'home'; cur = null;
     var h = topHTML() + '<main class="screen home">';
     h += '<section class="school" aria-label="몬스터 학교">';
-    var last = S.last && C.step(S.last.id);
-    if (last && stepOpen(last)) {
+    var last = S.last && S.last.id && C.step(S.last.id);
+    if (S.last && S.last.kind === 'typing') {
+      h += '<button class="resume" data-act="resume">' + V.monster('guide', 54) + '<div style="flex:1"><div class="k">이어하기</div><div class="ti">지난번: 타자 연습실</div><div class="d">손가락 훈련을 계속해요</div></div><span class="go">계속하기</span></button>';
+    } else if (last && stepOpen(last)) {
       var lp = sp(last.id), lr = C.region(last.region);
       h += '<button class="resume" data-act="resume">' + V.monster(lr.monster, 54) + '<div style="flex:1"><div class="k">이어하기</div><div class="ti">지난번: ' + lr.name + ' · ' + last.title + '</div><div class="d">' + (lp.done ? '다시 연습' : C.STAGE_NAMES[lp.stage] + ' 단계부터') + '</div></div><span class="go">계속하기</span></button>';
     }
@@ -222,9 +225,10 @@
     C.SUBJECTS.forEach(function (sb) {
       var steps = C.ALL.filter(function (x) { return x.subject === sb.id; });
       var dn = steps.filter(function (x) { return S.steps[x.id] && S.steps[x.id].done; }).length;
-      var ready = sb.regions.length > 0;
+      var ready = isOpen(sb);
+      var prog = sb.custom ? '자리 익히기 ' + T.doneCount() + ' / ' + T.totalLessons() : '깬 계단 ' + dn + ' / ' + steps.length;
       h += '<button class="building' + (ready ? '' : ' soon') + '" data-act="building" data-id="' + sb.id + '" style="--c:' + sb.color + ';--soft:' + sb.soft + '">' + buildingSVG(sb) +
-        '<div class="body">' + V.monster(sb.monster, 64) + '<div class="nm">' + sb.name + '</div><div class="st">' + (ready ? '깬 계단 ' + dn + ' / ' + steps.length : '공사 중 · 곧 열려요') + '</div></div></button>';
+        '<div class="body">' + V.monster(sb.monster, 64) + '<div class="nm">' + sb.name + '</div><div class="st">' + (ready ? prog : '공사 중 · 곧 열려요') + '</div></div></button>';
     });
     h += '</div></section><aside class="aside"><h2>오늘의 시간표</h2>';
     var tt = timetable(), mins = Math.floor(day().seconds / 60);
@@ -766,11 +770,11 @@
   var ACT = {
     home: renderHome,
     map: function (el) { renderMap(el.getAttribute('data-id')); },
-    building: function (el) { var sb = C.subject(el.getAttribute('data-id')); if (!sb.regions.length) { toast(sb.name + '은 지금 짓고 있어요. 곧 열려요!'); return; } renderMap(sb.id); },
+    building: function (el) { var sb = C.subject(el.getAttribute('data-id')); if (sb.custom) { T.render(); return; } if (!sb.regions.length) { toast(sb.name + '은 지금 짓고 있어요. 곧 열려요!'); return; } renderMap(sb.id); },
     calendar: function () { renderCalendar(); },
     calnav: function (el) { renderCalendar(el.getAttribute('data-id')); },
     calday: function (el) { showDay(el.getAttribute('data-id')); },
-    resume: function () { if (S.last && C.step(S.last.id)) startLearn(S.last.id); },
+    resume: function () { if (S.last && S.last.kind === 'typing') T.render(); else if (S.last && C.step(S.last.id)) startLearn(S.last.id); },
     saveexit: function () { save(); renderHome(); cheer('저장했어! 다음에 <b>이어하기</b>를 누르면 여기서 다시 시작해.'); },
     region: function (el) { openRegion(el.getAttribute('data-id')); },
     learn: function (el) { var id = el.getAttribute('data-id'); if (id) startLearn(id); else renderMap('math'); },
@@ -807,6 +811,7 @@
     lastAct = Date.now();
     var el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     var f = ACT[el.getAttribute('data-act')];
+    if (f && el.getAttribute('data-act').indexOf('ty-') !== 0) T.stop();
     if (f) { if (cur && cur.timer && el.getAttribute('data-act') !== 'speedgo') clearInterval(cur.timer); if (cur && cur.timer && el.getAttribute('data-act') === 'speedgo') clearInterval(cur.timer); f(el); }
   });
   document.addEventListener('keydown', function () { lastAct = Date.now(); });
@@ -815,12 +820,20 @@
   var goalToasted = false;
   setInterval(function () {
     if (document.visibilityState !== 'visible') return;
-    if (['learn', 'battle', 'speed'].indexOf(screen) < 0) return;
+    if (['learn', 'battle', 'speed', 'typing'].indexOf(screen) < 0) return;
     if (Date.now() - lastAct > 60000) return;
     var d = day(); d.seconds += 5; var sid = (cur && cur.subject) || 'math'; d.sub[sid] = (d.sub[sid] || 0) + 5;
     if (!goalToasted && d.seconds >= S.settings.dailyMinutes * 60) { goalToasted = true; toast('오늘 목표 ' + S.settings.dailyMinutes + '분 달성! 더 해도 되고, 쉬어도 좋아.'); }
     if (d.seconds % 30 === 0) save();
   }, 5000);
+
+  /* ---------- 타자 연습실 연결 ---------- */
+  T.init({
+    S: function () { return S; }, save: save, topHTML: topHTML, modal: modal, toast: toast, beep: beep, today: today, addStars: addStars,
+    record: record, cleared: function (label) { day().cleared.push(label); },
+    setScreen: function (name, c) { screen = name; cur = c; },
+    addActs: function (o) { for (var k in o) ACT[k] = o[k]; }
+  });
 
   /* ---------- 시작 ---------- */
   S = load();
