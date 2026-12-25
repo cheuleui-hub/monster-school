@@ -334,3 +334,11 @@ button.tile:hover{background:#F1EEFF}
 .pp{position:relative;width:140px;height:150px;margin:0 auto;font-size:70px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
 .pp-box{position:absolute;left:50%;top:50px;transform:translateX(-50%)}
 .pp-cat{position:absolute;left:50%;transform:translateX(-50%);font-size:56px}
+/* 오늘의 명언 */
+.quotewrap{max-width:1280px;margin:0 auto;padding:16px 28px 0}
+.quote{display:flex;gap:12px;align-items:flex-start;background:#FFF8E1;border:3px solid var(--yellow);border-radius:20px;padding:12px 20px}
+.quote .qmark{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:56px;line-height:.85;color:var(--orange)}
+.quote .qt{font-family:Jua,sans-serif;font-size:22px}
+.quote .qw{font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.quote .qm{font-size:15px;color:var(--ink2);margin-top:2px}
+@media (max-width:700px){.quotewrap{padding:12px 16px 0}.quote .qt{font-size:18px}}
