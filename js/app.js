@@ -14,7 +14,7 @@
       settings: { ticketCost: 1000, dailyCap: 50, dailyMinutes: 30, unlockAll: false, sound: true }, pin: null, last: null, mig2: true };
   }
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var f = fresh(), old = !s.mig2; for (var k in f) if (!(k in s)) s[k] = f[k]; for (k in f.settings) if (!(k in s.settings)) s.settings[k] = f.settings[k]; if (old && s.settings.dailyMinutes === 20) s.settings.dailyMinutes = 30; return s; } } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { var f = fresh(), old = !s.mig2; for (var k in f) if (!(k in s)) s[k] = f[k]; for (k in f.settings) if (!(k in s.settings)) s.settings[k] = f.settings[k]; if (old && s.settings.dailyMinutes === 20) s.settings.dailyMinutes = 30; if (!s.mig3) { Object.keys(s.steps).forEach(function (id) { if (/^[kstb][1-5]$/.test(id)) { s.steps['kor-' + id] = s.steps[id]; delete s.steps[id]; } }); s.mig3 = true; } return s; } } catch (e) {}
     return fresh();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -472,14 +472,15 @@
     if (q.kind === 'text') {
       h += '<div class="qprompt">' + q.prompt + '</div>' + listenHTML(q) + (q.visual ? '<div class="qvisual">' + q.visual + '</div>' : '') +
         '<div class="qanswer" style="flex-direction:column"><div class="eqline">' + (q.before ? '<span>' + q.before + '</span>' : '') + '<input class="txt" id="tans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="답" lang="' + (q.lang || 'ko') + '">' + (q.after2 ? '<span>' + q.after2 + '</span>' : '') + '</div>' +
-        (q.lang === 'en' ? '' : '<div class="muted" style="font-size:14px">한글로 써요. 글자가 영어로 나오면 키보드의 한/영 키를 눌러요.</div>') + '</div><div class="qactions"><button class="btn primary" id="check">확인</button></div>';
+        '<div class="muted" style="font-size:14px">' + (q.lang === 'en' ? '영어로 써요. 한글이 나오면 키보드의 한/영 키를 눌러요.' : '한글로 써요. 글자가 영어로 나오면 키보드의 한/영 키를 눌러요.') + '</div>' + '</div><div class="qactions"><button class="btn primary" id="check">확인</button></div>';
       box.innerHTML = h; bindListen(box, q);
       var ti = box.querySelector('#tans'); ti.focus();
       var norm = function (x) { return x.replace(/\s+/g, ' ').trim().replace(/[.!?]$/, '').toLowerCase(); };
       box.querySelector('#check').onclick = function () {
         if (answered) return;
         var v = ti.value; if (!v.trim()) { ti.focus(); return; }
-        var acc = [q.answer].concat(q.accept || []), ok = acc.some(function (a) { return norm(a) === norm(v); });
+        var exact = function (x) { return x.replace(/\s+/g, ' ').trim(); };
+        var acc = [q.answer].concat(q.accept || []), ok = acc.some(function (a) { return q.exact ? exact(a) === exact(v) : norm(a) === norm(v); });
         ti.classList.add(ok ? 'ok' : 'bad'); ti.disabled = true;
         q._ans = '정답: <b>' + V.esc(q.answer) + '</b>'; finish(ok, 1200);
       };

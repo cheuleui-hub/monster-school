@@ -327,3 +327,10 @@ button.tile:hover{background:#F1EEFF}
 .tile.ghost{opacity:.25;box-shadow:none;background:#E9EEF0}
 .wordcard{display:inline-block;font-size:34px;font-weight:700;background:#fff;border:3px solid #BFE9CF;border-radius:18px;padding:12px 26px}
 .sound{color:#6A50E0}
+.wordcard.en{font-family:'Noto Sans KR',sans-serif;letter-spacing:1px;border-color:#B5D8FF}
+.emo{font-size:72px;text-align:center;line-height:1.2;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;word-break:break-all}
+.emo.num{font-family:Jua,sans-serif;color:#3A8FD9;font-size:84px}
+.swatch{display:inline-block;width:110px;height:110px;border-radius:24px;border:4px solid #1F2A44}
+.pp{position:relative;width:140px;height:150px;margin:0 auto;font-size:70px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.pp-box{position:absolute;left:50%;top:50px;transform:translateX(-50%)}
+.pp-cat{position:absolute;left:50%;transform:translateX(-50%);font-size:56px}

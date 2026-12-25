@@ -7,11 +7,11 @@ var C = (function () {
   // 선택지 문제 만들기: options[0]이 정답
   function mcq(o) {
     var order = shuffle(o.options.map(function (_, i) { return i; }));
-    return {
-      kind: 'mcq', prompt: o.prompt, visual: o.visual || '', claim: o.claim, monster: o.monster,
-      options: order.map(function (i) { return o.options[i]; }), answer: order.indexOf(0),
-      explain: o.explain, key: o.key, keep: o.keep
-    };
+    var q = {};
+    for (var k in o) q[k] = o[k]; // 듣기(speak), 힌트 같은 추가 정보도 그대로 전달
+    q.kind = 'mcq'; q.visual = o.visual || '';
+    q.options = order.map(function (i) { return o.options[i]; }); q.answer = order.indexOf(0);
+    return q;
   }
   function inp(o) { o.kind = 'input'; return o; }
   var F = function (n, d, r) { return V.frac(n, d, r); };
@@ -416,7 +416,7 @@ var C = (function () {
   // 다른 과목 파일(korean.js, english.js)이 지역을 더할 때 사용
   function addRegions(sid, regions, stageNames) {
     var sb = subject(sid); if (stageNames) sb.stageNames = stageNames;
-    regions.forEach(function (r) { r.subject = sid; sb.regions.push(r); r.steps.forEach(function (st) { st.region = r.id; st.subject = sid; ALL.push(st); }); });
+    regions.forEach(function (r) { r.subject = sid; sb.regions.push(r); r.steps.forEach(function (st) { st.id = sid + '-' + st.id; st.region = r.id; st.subject = sid; ALL.push(st); }); });
   }
   function stageNames(st) { var sb = st && subject(st.subject); return (sb && sb.stageNames) || STAGE_NAMES; }
   return { SUBJECTS: SUBJECTS, subject: subject, addRegions: addRegions, stageNames: stageNames, mcq: mcq, inp: inp, rndNot: rndNot, REGIONS: REGIONS, ALL: ALL, STAGE_NAMES: STAGE_NAMES, STAGE_NEED: STAGE_NEED, step: step, region: region, rnd: rnd, pick: pick, shuffle: shuffle, STRAT: STRAT };
